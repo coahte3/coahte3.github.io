@@ -26,6 +26,16 @@ ul { margin: 0; padding: 0; list-style: none; }
 .menu a:hover, .menu a:focus { background: #24408c; }
 .menu b { display: block; font-size: 18px; font-weight: normal; text-decoration: underline; }
 small { line-height: 1.6; color: #c3d2f5; font-size: 13px; }
+/* 隠しゲーム：釣り糸を押すと、釣りが始まる。釣っている間は、絵のどこを押してもいい */
+#rod { position: absolute; left: calc(var(--line) - 5%); top: 22%; width: 10%; height: 78%; padding: 0; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#rod.on { left: 0; top: 0; width: 100%; height: 100%; }
+#float { position: absolute; left: calc(var(--line) - 7px); bottom: 8%; width: 14px; height: 14px; box-sizing: border-box; border: 1px solid #12235a; border-radius: 50%; background: linear-gradient(#e5484d 50%, #fff 50%); pointer-events: none; animation: bob 1.6s ease-in-out infinite alternate; }
+#float.bite { animation: bite .12s linear infinite alternate; }
+#float.bite::before { content: "！"; position: absolute; left: -6px; bottom: 22px; color: #e5484d; font: bold 28px/1 sans-serif; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }
+@keyframes bob { to { transform: translateY(4px); } }
+@keyframes bite { from { transform: translateY(6px); } to { transform: translateY(12px); } }
+#catch { position: absolute; left: 8px; top: 8px; max-width: 52%; box-sizing: border-box; padding: 4px 10px; background: #12235acc; font-size: 14px; line-height: 1.5; white-space: pre-line; pointer-events: none; }
+
 /* 左に更新履歴、右に自己紹介 */
 .two { display: flex; gap: 28px; }
 .new { flex: 1; min-width: 0; }
@@ -129,8 +139,8 @@ small { line-height: 1.6; color: #c3d2f5; font-size: 13px; }
     <li><a href="shoko.html"><b>書庫</b><small>要素学と、いろいろ</small></a></li>
   </ul>
   </div>
-  <!-- トップの絵。差しかえるときは、この行のファイル名を変える。大きさや形が違っても、枠に合わせて切る -->
-  <figure class="pic"><img src="title-christmas.jpg" alt="雪の中、ツリーの前で釣りをするこあ"><time id="clock"></time><figcaption>こあ ＠クリスマス釣りー</figcaption></figure>
+  <!-- トップの絵。差しかえるときは、この行のファイル名を変える。大きさや形が違っても、枠に合わせて切る。--line は、釣り糸の左からの場所 -->
+  <figure class="pic" style="--line: 6%"><img src="title-christmas.jpg" alt="雪の中、ツリーの前で釣りをするこあ"><time id="clock"></time><figcaption>こあ ＠クリスマス釣りー</figcaption><button id="rod" aria-label="釣り糸"></button><b id="float" hidden></b><p id="catch" aria-live="polite" hidden></p></figure>
   </div>
   <hr>
   <div class="two">
@@ -210,6 +220,48 @@ const tick = () => {
   if (clock.textContent !== text) clock.textContent = text;
 };
 tick(); setInterval(tick, 1000);
+// 隠しゲーム：釣り。釣ったものは、見ている人のブラウザにだけ覚えておく
+// [名前, 釣れやすさ, 小さいとき, 大きいとき（cm）]。大きさのないものは、魚ではない
+const pond = [
+  ["アジ", 22, 12, 32], ["イワシ", 20, 10, 22], ["サンマ", 14, 25, 36], ["タイ", 10, 28, 75], ["マグロ", 2, 120, 260],
+  ["長ぐつ", 12], ["だれかの帽子", 8], ["プレゼントの箱", 7], ["ツリーの星", 3], ["おさかな原子", 2],
+];
+const rod = document.getElementById("rod"), float = document.getElementById("float"), caught = document.getElementById("catch");
+let fishing = "rest", timer = 0, readyAt = 0;
+const book = () => { try { return JSON.parse(localStorage.getItem("fish")) || {}; } catch { return {}; } };
+const tell = text => { caught.textContent = text; caught.hidden = !text; };
+function rest(text) {
+  fishing = "rest";
+  readyAt = performance.now() + 600;   // 連打で、すぐ次が始まらないように
+  rod.className = float.className = "";
+  float.hidden = true;
+  tell(text);
+  timer = setTimeout(() => tell(""), 7000);
+}
+function land() {
+  let at = Math.random() * pond.reduce((sum, x) => sum + x[1], 0);
+  const [name, , small, big] = pond.find(x => (at -= x[1]) < 0) || pond[0];
+  const size = small ? ` ${(small + Math.random() ** 2 * (big - small)).toFixed(1)}cm` : "";
+  const all = book(), count = all[name] = (all[name] || 0) + 1;
+  try { localStorage.setItem("fish", JSON.stringify(all)); } catch { /* 覚えられなくても、遊べる */ }
+  const kinds = pond.filter(x => all[x[0]]).length;
+  rest(`釣れた！　${name}${size}\n${count === 1 ? "はじめて！" : `${count}回目`}　図鑑 ${kinds}/${pond.length}${kinds === pond.length && count === 1 ? "　全部そろった！" : ""}`);
+}
+rod.onclick = () => {
+  if (performance.now() < readyAt) return;
+  clearTimeout(timer);
+  if (fishing === "bite") return land();
+  if (fishing === "wait") return rest("早すぎた。逃げられた……");
+  fishing = "wait";
+  rod.className = "on";
+  float.hidden = false;
+  tell("……");
+  timer = setTimeout(() => {
+    fishing = "bite";
+    float.className = "bite";
+    timer = setTimeout(() => rest("逃げられた……"), 1000);
+  }, 1500 + Math.random() * 5000);
+};
 // 小さい画面を押すと、大きい画面が変わる
 for (const b of document.querySelectorAll(".thumbs button")) b.onclick = () => {
   for (const x of b.parentElement.children) x.setAttribute("aria-pressed", x === b);
