@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>つぶやき - 要素学にゅ～とらる</title>
+<link rel="icon" href="favicon.png">
+<style>
+/* つぶやき。色と文字はトップ（index.html）とそろえる */
+body { margin: 0; background: #12235a; color: #e8f0ff; font: 16px/1.8 "MS PGothic", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+a { color: #9fd0ff; }
+a:hover { color: #fff; }
+.room { min-height: 100vh; box-sizing: border-box; padding: 28px 48px; }
+.room > * { max-width: 760px; }
+h1 { margin: 12px 0 16px; font-size: 28px; font-weight: normal; }
+h2 { margin: 20px 0 4px; font-size: 18px; font-weight: normal; color: #ffd98a; }
+p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+button { padding: 4px 12px; background: none; color: #9fd0ff; border: 1px solid #6f8fd6; font: inherit; cursor: pointer; }
+button:hover { background: #24408c; }
+button[aria-pressed=true] { background: #ffd98a; border-color: #ffd98a; color: #12235a; }
+button:disabled { visibility: hidden; }
+.turn { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.turn span { min-width: 110px; text-align: center; font-size: 18px; color: #ffd98a; }
+.turn[hidden] { display: none; }
+#list { margin-top: 8px; }
+#list time { margin-left: 12px; color: #a9bce8; font-size: 13px; white-space: nowrap; }
+#list i { display: block; width: 240px; max-width: 100%; aspect-ratio: 3 / 2; margin: 4px 0 8px; }
+@media (max-width: 700px) { .room { padding: 16px; } }
+</style>
+</head>
+<body>
+<!-- 新しい順に並べておく。例：<li data-at="2026-12-19 21:25">一言</li> -->
+<div class="room">
+  <p><a href="index.html">← トップへ</a>　<a href="blog.html">ブログへ</a></p>
+  <h1>つぶやき</h1>
+  <p id="mode">
+    <button data-len="7" aria-pressed="true">月ごと</button>
+    <button data-len="4" aria-pressed="false">年ごと</button>
+    <button data-len="0" aria-pressed="false">全期間</button>
+  </p>
+  <p class="turn"><button id="old">← 前</button><span id="when"></span><button id="new">次 →</button></p>
+  <ul id="list">
+  </ul>
+  <p id="empty">まだ何もつぶやいていない。</p>
+</div>
+<script>
+const list = document.getElementById("list"), when = document.getElementById("when");
+const older = document.getElementById("old"), newer = document.getElementById("new");
+const modes = document.querySelectorAll("#mode button");
+const items = [...list.children];
+let len = 7, at = 0;   // len：日付の頭の何文字で分けるか（7＝月、4＝年、0＝全部）
+
+for (const li of items) {
+  const [, y, m, d, t] = li.dataset.at.match(/(\d+)-(\d+)-(\d+) (.+)/);
+  const time = document.createElement("time");
+  time.textContent = `${m}/${d} ${t}`;
+  li.insertBefore(time, li.querySelector("a"));
+}
+const name = k => k.length === 7 ? `${k.slice(0, 4)}年${+k.slice(5)}月` : `${k}年`;
+
+function show() {
+  list.querySelectorAll("h2").forEach(h => h.remove());
+  const keys = [...new Set(items.map(li => li.dataset.at.slice(0, len)))];
+  document.querySelector(".turn").hidden = !len;
+  when.textContent = len ? name(keys[at]) : "";
+  newer.disabled = at === 0;
+  older.disabled = at >= keys.length - 1;
+  let month = "";
+  for (const li of items) {
+    li.hidden = !li.dataset.at.startsWith(keys[at]);
+    const m = li.dataset.at.slice(0, 7);
+    if (!li.hidden && len !== 7 && m !== month) {   // 年ごとと全期間は、月の見出しを付ける
+      const h = document.createElement("h2");
+      h.textContent = name(month = m);
+      li.before(h);
+    }
+  }
+}
+for (const b of modes) b.onclick = () => {
+  for (const x of modes) x.setAttribute("aria-pressed", x === b);
+  len = +b.dataset.len; at = 0; show();
+};
+older.onclick = () => { at++; show(); };
+newer.onclick = () => { at--; show(); };
+if (items.length) show();
+document.getElementById("empty").hidden = items.length > 0;
+document.getElementById("mode").hidden = document.querySelector(".turn").hidden = !items.length || !len;
+if (items.length) document.getElementById("mode").hidden = false;
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>書庫 - 要素学にゅ～とらる</title>
+<link rel="icon" href="favicon.png">
+<style>
+/* 書庫：題名だけの目録。増えたら行を足すだけ。色と文字はトップ（index.html）とそろえる */
+body { margin: 0; background: #12235a; color: #e8f0ff; font: 16px/1.8 "MS PGothic", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+a { color: #9fd0ff; }
+a:hover { color: #fff; }
+.room { min-height: 100vh; box-sizing: border-box; padding: 28px 48px; }
+.room > * { max-width: 1000px; }
+h1 { margin: 12px 0; font-size: 28px; font-weight: normal; }
+h2 { margin: 24px 0 6px; font-size: 20px; font-weight: normal; color: #ffd98a; }
+p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+.keeper { position: relative; box-sizing: border-box; margin: 0; border: 1px solid #6f8fd6; }
+.keeper img { display: block; width: 100%; aspect-ratio: 5 / 2; object-fit: cover; }
+.keeper figcaption { position: absolute; right: 8px; bottom: 8px; padding: 2px 12px; background: #12235acc; font-size: 18px; line-height: 1.6; }
+/* ステラの言葉 */
+.talk { display: flex; align-items: center; gap: 16px; box-sizing: border-box; padding: 10px 16px; background: #0f1d4d; border: 1px solid #6f8fd6; border-top: 0; }
+.talk p { flex: 1; min-height: 29px; }
+.talk button { flex: none; padding: 4px 12px; background: none; color: #9fd0ff; border: 1px solid #6f8fd6; font: inherit; font-size: 14px; cursor: pointer; }
+.talk button:hover { background: #24408c; }
+.books li { display: grid; grid-template-columns: 260px 1fr auto; gap: 0 12px; padding: 3px 0; }
+.books time { color: #a9bce8; font-size: 13px; }
+@media (max-width: 700px) {
+  .room { padding: 16px; }
+  .keeper img { aspect-ratio: 2 / 1; object-position: 20% 50%; }
+  .keeper figcaption { font-size: 15px; }
+  .talk { gap: 10px; padding: 10px 12px; }
+  .talk p { min-height: 87px; } /* 3行ぶん。言葉が変わっても、下が動かない */
+  .books li { grid-template-columns: 1fr auto; padding: 6px 0; }
+  .books span { grid-column: 1 / -1; grid-row: 2; font-size: 14px; color: #c3d2f5; }
+}
+</style>
+</head>
+<body>
+<div class="room">
+  <p><a href="index.html">← トップへ</a></p>
+  <h1>書庫</h1>
+  <figure class="keeper"><img src="stella.jpg" alt="ソファで赤い本を開いている、銀色の髪のステラ"><figcaption>ステラ ＠書庫の管理者</figcaption></figure>
+  <div class="talk"><p id="line" aria-live="polite">「ん、また来たの？別にいいけど。　ゆっくりしていきなさいよね」</p><button id="talk">話しかける</button></div>
+
+  <h2>学問</h2>
+  <ul class="books">
+    <li><a href="youso.html">要素学</a><span>世界を構成する「要素」を研究する学問</span><time>2026/12/19</time></li>
+  </ul>
+</div>
+<script>
+// ステラの言葉。開くたびに変わる。はじめの2つは、こあが書いたもの
+const lines = [
+  "ん、また来たの？別にいいけど。　ゆっくりしていきなさいよね",
+  "図書館では静かにするのよ。　あとは、好きなだけ居たらいいわ",
+  "読み終わったら、ちゃんと元の棚に戻しておくのよ",
+  "大切な本だけ集めてるの。　……だから、適当に読んだら怒るわよ",
+  "おすすめ？　そうねぇ……。べ、別に、あんたのために選んでおいた訳じゃないわよ",
+];
+const night = "こんな時間まで起きてるの？　……1冊だけよ。読んだら寝なさい";
+// 何度も話しかけたとき。この順番で出る
+const retorts = ["なによ。　本を読みに来たんじゃないの？", "いや、私じゃなくて本を見なさいよ", "読む気ないでしょあんた", "……はぁ。分かったわよ。お茶くらいは淹れてあげるわ", "梅酒のお湯割り？　ここは居酒屋じゃないわよ！　……薄めにしておいたからね"];
+const line = document.getElementById("line"), hour = new Date().getHours();
+let now = hour < 4 ? night : lines[Math.floor(Math.random() * lines.length)], asked = 0;
+const say = text => { now = text; line.textContent = `「${text}」`; };
+say(now);
+document.getElementById("talk").onclick = () => {
+  asked++;
+  // 3回目からは、つっこまれる。ひと通り出たら、ふつうの言葉に戻る
+  if (asked > 2 && asked <= 2 + retorts.length) return say(retorts[asked - 3]);
+  if (asked > 2 + retorts.length) asked = 0;
+  const others = lines.filter(x => x !== now);
+  say(others[Math.floor(Math.random() * others.length)]);
+};
+</script>
+</body>
+</html>

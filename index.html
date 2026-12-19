@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>要素学にゅ～とらる</title>
+<link rel="icon" href="favicon.png">
+<style>
+/* トップ：左寄せ。後ろは無地 */
+body { margin: 0; background: #12235a; color: #e8f0ff; font: 16px/1.8 "MS PGothic", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+a { color: #9fd0ff; }
+a:hover { color: #fff; }
+.room { min-height: 100vh; box-sizing: border-box; padding: 28px 48px; }
+.room > * { max-width: 1000px; }
+/* ロゴは見出しの文字と同じくらい */
+.head img { width: 38px; height: 38px; margin-right: 8px; vertical-align: -8px; }
+h1 { margin: 0; font-size: 28px; line-height: 1.4; font-weight: normal; }
+p { margin: 0; }
+hr { margin: 20px 0; border: 0; border-top: 1px dashed #6f8fd6; }
+ul { margin: 0; padding: 0; list-style: none; }
+
+/* 左にメニュー、右に絵。メニューは行のどこを押してもいい */
+.top { display: flex; gap: 28px; margin-top: 20px; }
+.side { flex: 1; min-width: 0; }
+.menu a { display: block; padding: 2px 10px; border-left: 4px solid #ffd98a; margin-bottom: 8px; text-decoration: none; line-height: 1.5; }
+.menu a:hover, .menu a:focus { background: #24408c; }
+.menu b { display: block; font-size: 18px; font-weight: normal; text-decoration: underline; }
+small { line-height: 1.6; color: #c3d2f5; font-size: 13px; }
+/* 左に更新履歴、右に自己紹介 */
+.two { display: flex; gap: 28px; }
+.new { flex: 1; min-width: 0; }
+.who { flex: none; width: 330px; display: flex; flex-direction: column; }
+.me { display: flex; align-items: center; gap: 14px; line-height: 1.5; }
+.me img { flex: none; width: 84px; height: 84px; border-radius: 50%; border: 2px solid #ffd98a; }
+.links { margin-top: 10px; font-size: 14px; }
+.links a { display: inline-block; padding: 4px 10px 4px 0; }
+.pic { flex: none; box-sizing: border-box; position: relative; width: 640px; height: 320px; margin: 0; border: 1px solid #6f8fd6; }
+.pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* 絵の右上に今の時刻、右下に絵の題名 */
+.pic time, .pic figcaption { position: absolute; right: 8px; padding: 2px 10px; background: #12235acc; line-height: 1.5; }
+.pic time { top: 8px; font-size: 14px; }
+.pic figcaption { bottom: 8px; font-size: 18px; }
+.log li { display: flex; gap: 10px; }
+.log time { width: 46px; color: #a9bce8; }
+.log b { flex: none; width: 66px; font-weight: normal; color: #ffd98a; }
+.log .sad { color: #8fb8ff; }
+.log .glad { color: #ff9d9d; }
+.log .flash { color: #9fe8b8; }
+.log em { color: #ffe14d; font: bold 11px/2.6 sans-serif; }
+.more { margin-top: 6px; }
+/* つぶやき：高さは左の更新履歴に合わせる。下へ動かすと昔のものが読める */
+.say { flex: 1 1 0; min-height: 120px; margin-top: 8px; padding: 6px 10px; overflow-y: auto; box-sizing: border-box; background: #0f1d4d; scrollbar-color: #6f8fd6 #0b173f; font-size: 14px; line-height: 1.5; }
+.say li { padding: 3px 0; }
+.say time { margin-left: 8px; color: #a9bce8; font-size: 12px; white-space: nowrap; }
+.say i { display: block; width: 96px; aspect-ratio: 3 / 2; margin: 4px 0; }
+
+/* 最近のブログ：小さく1列 */
+.blog { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+.blog a { display: block; font-size: 14px; line-height: 1.5; }
+.blog i, .blog img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; margin-bottom: 4px; }
+/* トップに出す作品：左に大きい画面と小さい5枚、右に説明 */
+.show li { display: flex; gap: 28px; }
+.show li + li { margin-top: 20px; padding-top: 20px; border-top: 1px dashed #6f8fd6; }
+.shot { flex: none; width: 480px; }
+.shot > img { display: block; width: 100%; aspect-ratio: 16 / 9; }
+.shot > img[hidden] { display: none; }
+.thumbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 8px; }
+.thumbs button { padding: 0; background: none; border: 2px solid transparent; cursor: pointer; }
+.thumbs button:hover { border-color: #6f8fd6; }
+.thumbs button[aria-pressed=true] { border-color: #5fe0ff; }
+.thumbs img { display: block; width: 100%; aspect-ratio: 16 / 9; }
+.about { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.about h2 { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 8px; font-size: 24px; font-weight: normal; }
+.about time { font-size: 13px; color: #a9bce8; }
+.about p { padding: 5px 0; line-height: 1.6; }
+.about .soon { margin-top: auto; text-align: right; color: #ffd98a; }
+/* せまい窓とスマホ：絵を先に、その下にメニューを2つずつ */
+@media (max-width: 1000px) {
+  .room { padding: 16px; }
+  .room > * { max-width: 640px; }
+  .top { flex-direction: column; gap: 14px; margin-top: 12px; }
+  .pic { order: -1; width: 100%; height: auto; aspect-ratio: 2 / 1; }
+  .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+  .menu a { height: 100%; box-sizing: border-box; margin: 0; }
+  .menu li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  hr { margin: 16px 0; }
+  .who { width: 260px; }
+  .me img { width: 64px; height: 64px; }
+  .blog { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .show li { flex-direction: column; gap: 12px; }
+  .shot { width: 100%; }
+}
+/* スマホ：自己紹介は更新履歴の下 */
+@media (max-width: 560px) {
+  .two { display: block; }
+  .head img { width: 32px; height: 32px; margin-right: 6px; vertical-align: -7px; }
+  h1 { font-size: 24px; }
+  .head p { font-size: 13px; line-height: 1.5; }
+  .who { width: auto; margin-top: 20px; }
+  .say { flex: none; height: 130px; }
+}
+/* 記事：その場で開く */
+#post { box-sizing: border-box; width: min(720px, 94vw); max-height: 92vh; padding: 0; overflow-y: auto; background: #0f1d4d; color: #e8f0ff; border: 1px solid #6f8fd6; scrollbar-color: #6f8fd6 #0b173f; }
+#post::backdrop { background: #060d27cc; }
+#post .bar { position: sticky; top: 0; display: flex; gap: 8px; padding: 8px 12px; background: #0b173f; }
+#post button { min-width: 44px; padding: 4px 12px; background: none; color: #9fd0ff; border: 1px solid #6f8fd6; font: inherit; cursor: pointer; }
+#post button:hover { background: #24408c; }
+#post button:disabled { opacity: .35; cursor: default; }
+#post .close { margin-left: auto; }
+#post .art { display: block; width: 100%; }
+#post div.art { aspect-ratio: 2 / 1; }
+#post .text { padding: 14px 24px 28px; }
+#post .text p { margin: 0 0 14px; }
+#post .text .name { margin: 0; font-size: 20px; color: #ffd98a; }
+#post .text time { display: block; margin-bottom: 14px; color: #a9bce8; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="room">
+  <div class="head"><h1><img src="logo.svg" alt="">要素学にゅ～とらる</h1>
+  <p>いらっしゃいまし。こあの、ゲームとデスクトップと絵の置き場です。</p></div>
+  <div class="top">
+  <div class="side">
+  <ul class="menu">
+    <li><a href="works.html#engine"><b>CoahEngine</b><small>CoahOS、RevolverFPS など</small></a></li>
+    <li><a href="works.html#l4d2"><b>L4D2</b><small>SourceMod など</small></a></li>
+    <li><a href="works.html#other"><b>その他</b><small>Discordのボットなど</small></a></li>
+    <li><a href="blog.html"><b>ブログ</b><small>絵と一言、たまに日誌</small></a></li>
+    <li><a href="shoko.html"><b>書庫</b><small>要素学と、いろいろ</small></a></li>
+  </ul>
+  </div>
+  <!-- トップの絵。差しかえるときは、この行のファイル名を変える。大きさや形が違っても、枠に合わせて切る -->
+  <figure class="pic"><img src="title-christmas.jpg" alt="雪の中、ツリーの前で釣りをするこあ"><time id="clock"></time><figcaption>こあ ＠クリスマス釣りー</figcaption></figure>
+  </div>
+  <hr>
+  <div class="two">
+  <div class="new">
+  <!-- 更新履歴。いちばん上が新しい。8行まで。あふれた分は history.html に残る -->
+  <ul class="log">
+    <li data-date="2026-12-19"><time>12/19</time><b class="glad">[朗報]</b><span>ホームページ、できる</span></li>
+  </ul>
+  <p class="more"><a href="history.html">むかしの履歴</a></p>
+  </div>
+  <div class="who">
+  <div class="me">
+    <img src="coah.jpg" alt="こあ">
+    <p>こあ<br><small>ゲーム開発中。<br>Warframeと、良い景色と、釣りが好き。</small></p>
+  </div>
+  <p class="links"><a href="https://www.youtube.com/@coahte">YouTube</a> <a href="https://github.com/coahte3">GitHub</a> <a href="https://steamcommunity.com/id/use_canon/">Steam</a> <a href="https://note.com/coah3">note</a></p>
+  <!-- つぶやき。いちばん上が新しい -->
+  <ul class="say" tabindex="0" aria-label="つぶやき">
+    <li>まだ何もつぶやいていない。</li>
+  </ul>
+  </div>
+  </div>
+  <hr>
+  <!-- 最近のブログ。6件まで。記事ができたら <ul class="blog"> で並べる -->
+  <p>ブログは、まだ1匹も釣れていない。のんびり待っている。</p>
+  <hr>
+  <!-- トップに出す作品。配布を始めたら「開発中」をダウンロードのリンクに変える -->
+  <ul class="show">
+    <li id="coahos"><div class="shot"><img src="works/coahos-1.jpg" alt="CoahOSの画面 1" loading="lazy"><img src="works/coahos-2.jpg" alt="CoahOSの画面 2" loading="lazy" hidden><img src="works/coahos-3.jpg" alt="CoahOSの画面 3" loading="lazy" hidden><img src="works/coahos-4.jpg" alt="CoahOSの画面 4" loading="lazy" hidden><img src="works/coahos-5.jpg" alt="CoahOSの画面 5" loading="lazy" hidden><div class="thumbs"><button aria-pressed="true"><img src="works/coahos-1s.jpg" alt="CoahOSの画面 1"></button><button aria-pressed="false"><img src="works/coahos-2s.jpg" alt="CoahOSの画面 2"></button><button aria-pressed="false"><img src="works/coahos-3s.jpg" alt="CoahOSの画面 3"></button><button aria-pressed="false"><img src="works/coahos-4s.jpg" alt="CoahOSの画面 4"></button><button aria-pressed="false"><img src="works/coahos-5s.jpg" alt="CoahOSの画面 5"></button></div></div>
+      <div class="about"><h2>CoahOS<time>12/19 更新　1.5MB</time></h2><p>ゲームやアプリが枠の中で動く、小さなデスクトップ。</p><p>98風と7風の見た目を選べる。お絵かき、メモ帳、CoahDOSつき。</p><p>デスクトップには、ちびガンマンが住んでいる。</p><p>使わないときは眠るので、裏でずっと開いておける。</p><p class="soon">開発中</p></div></li>
+    <li id="revolverfps"><div class="shot"><img src="works/revolverfps-1.jpg" alt="RevolverFPSの画面 1" loading="lazy"><img src="works/revolverfps-2.jpg" alt="RevolverFPSの画面 2" loading="lazy" hidden><img src="works/revolverfps-3.jpg" alt="RevolverFPSの画面 3" loading="lazy" hidden><img src="works/revolverfps-4.jpg" alt="RevolverFPSの画面 4" loading="lazy" hidden><img src="works/revolverfps-5.jpg" alt="RevolverFPSの画面 5" loading="lazy" hidden><div class="thumbs"><button aria-pressed="true"><img src="works/revolverfps-1s.jpg" alt="RevolverFPSの画面 1"></button><button aria-pressed="false"><img src="works/revolverfps-2s.jpg" alt="RevolverFPSの画面 2"></button><button aria-pressed="false"><img src="works/revolverfps-3s.jpg" alt="RevolverFPSの画面 3"></button><button aria-pressed="false"><img src="works/revolverfps-4s.jpg" alt="RevolverFPSの画面 4"></button><button aria-pressed="false"><img src="works/revolverfps-5s.jpg" alt="RevolverFPSの画面 5"></button></div></div>
+      <div class="about"><h2>RevolverFPS<time>12/19 更新　1.1MB</time></h2><p>リボルバーで撃つ、10MB以内の西部劇FPS。</p><p>早撃ちやフリックなど、トレーニングは8つ。</p><p>チャレンジが4つと、賞金首を追うミッションが3つ。</p><p>すぐ始まって、数分で一区切り。</p><p class="soon">開発中</p></div></li>
+  </ul>
+  <p class="more"><a href="works.html">ほかの作ったもの</a></p>
+</div>
+<dialog id="post" aria-label="記事">
+  <div class="bar"><button class="prev">← 前</button><button class="next">次 →</button><button class="close" aria-label="閉じる">×</button></div>
+  <div class="body"></div>
+</dialog>
+<script>
+// 記事をその場で開く。← → で前後、Esc・×・外側を押すと閉じる
+const post = document.getElementById("post"), prev = post.querySelector(".prev"), next = post.querySelector(".next");
+const posts = () => [...document.querySelectorAll("li[data-post]")].filter(li => !li.hidden);
+let shown = null;
+function openPost(li) {
+  shown = li;
+  const art = li.querySelector("img, i").cloneNode(), box = document.createElement("div");
+  const color = art.style.background;
+  const picture = art.tagName === "IMG" ? art : document.createElement("div");
+  picture.className = "art";
+  if (color) picture.style.background = color;
+  const name = document.createElement("p"), time = document.createElement("time");
+  name.className = "name"; name.textContent = li.dataset.title; time.textContent = li.dataset.at;
+  box.className = "text";
+  box.append(name, time, li.querySelector("template").content.cloneNode(true));
+  post.querySelector(".body").replaceChildren(picture, box);
+  const all = posts(), at = all.indexOf(li);
+  prev.disabled = at <= 0; next.disabled = at >= all.length - 1;
+  if (!post.open) post.showModal();
+  post.scrollTop = 0;
+}
+const step = n => { const all = posts(), li = all[all.indexOf(shown) + n]; if (li) openPost(li); };
+prev.onclick = () => step(-1); next.onclick = () => step(1);
+post.querySelector(".close").onclick = () => post.close();
+post.onclick = e => { if (e.target === post) post.close(); };
+post.onkeydown = e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); };
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[data-open], li[data-post] > a");
+  if (!a) return;
+  e.preventDefault();
+  openPost(a.dataset.open ? document.querySelector(`li[data-post="${a.dataset.open}"]`) : a.parentElement);
+});
+// 絵の右上の時計（見ている人のPCの時刻）
+const clock = document.getElementById("clock"), two = n => String(n).padStart(2, "0");
+const tick = () => {
+  const d = new Date(), text = `${d.getFullYear()}/${two(d.getMonth() + 1)}/${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
+  if (clock.textContent !== text) clock.textContent = text;
+};
+tick(); setInterval(tick, 1000);
+// 小さい画面を押すと、大きい画面が変わる
+for (const b of document.querySelectorAll(".thumbs button")) b.onclick = () => {
+  for (const x of b.parentElement.children) x.setAttribute("aria-pressed", x === b);
+  const at = [...b.parentElement.children].indexOf(b);
+  b.closest(".shot").querySelectorAll(":scope > img").forEach((big, i) => big.hidden = i !== at);
+};
+// 7日以内の行に NEW を付ける
+for (const li of document.querySelectorAll(".log li")) {
+  const days = (Date.now() - new Date(li.dataset.date + "T00:00:00")) / 86400000;
+  if (days >= 0 && days < 8) li.insertAdjacentHTML("beforeend", "<em>NEW</em>");
+}
+</script>
+</body>
+</html>

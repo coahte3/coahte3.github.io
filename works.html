@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>作ったもの - 要素学にゅ～とらる</title>
+<link rel="icon" href="favicon.png">
+<style>
+/* 作ったもの。1作品1行。増えたら行を足すだけ。色と文字はトップ（index.html）とそろえる */
+body { margin: 0; background: #12235a; color: #e8f0ff; font: 16px/1.8 "MS PGothic", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+a { color: #9fd0ff; }
+a:hover { color: #fff; }
+.room { min-height: 100vh; box-sizing: border-box; padding: 28px 48px; }
+.room > * { max-width: 1000px; }
+h1 { margin: 12px 0 8px; font-size: 28px; font-weight: normal; }
+h2 { margin: 24px 0 6px; padding-top: 16px; border-top: 1px dashed #6f8fd6; font-size: 20px; font-weight: normal; color: #ffd98a; }
+p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+.jump a { margin-right: 16px; }
+.works li { display: grid; grid-template-columns: 100px 260px 1fr; gap: 0 12px; padding: 3px 0; }
+.works b { font-weight: normal; color: #a9bce8; }
+.works a { overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .room { padding: 16px; }
+  .works li { grid-template-columns: 84px 1fr; padding: 6px 0; }
+  .works span { grid-column: 2; font-size: 14px; color: #c3d2f5; }
+}
+</style>
+</head>
+<body>
+<div class="room">
+  <p><a href="index.html">← トップへ</a></p>
+  <h1>作ったもの</h1>
+  <p class="jump"><a href="#engine">CoahEngine</a><a href="#l4d2">L4D2</a><a href="#other">その他</a></p>
+
+  <h2 id="engine">CoahEngine</h2>
+  <ul class="works">
+    <li><b>ソフト</b><a href="index.html#coahos">CoahOS</a><span>ゲームやアプリが枠の中で動く、小さなデスクトップ</span></li>
+    <li><b>ゲーム</b><a href="index.html#revolverfps">RevolverFPS</a><span>10MB以内の西部劇FPS</span></li>
+  </ul>
+
+  <h2 id="l4d2">L4D2</h2>
+  <ul class="works">
+    <li><b>SourceMod</b><a href="https://github.com/coahte3/MyFavoriteSideArms">MyFavoriteSideArms</a><span>サブ武器を用意して、選べるようにする</span></li>
+    <li><b>SourceMod</b><a href="https://github.com/coahte3/L4D2_DebuffSetup-test7">DebuffSetup</a><span>次のラウンドの自分に、デバフを付ける</span></li>
+    <li><b>SourceMod</b><a href="https://github.com/coahte3/L4D2SM-DelayCfg">DelayCfg</a><span>プレイヤーが始めてから何秒か後に、cfgを実行する</span></li>
+    <li><b>SourceMod</b><a href="https://github.com/coahte3/L4D2SM-MoreTanks.smx">MoreTanks</a><span>タンクを増やす</span></li>
+    <li><b>SourceMod</b><a href="https://github.com/coahte3/L4D2SM-SetModel_System-1.10">SetModel System</a><span>見た目のモデルを変える</span></li>
+    <li><b>SourceMod</b><a href="https://github.com/coahte3/L4D2SM-tele-command_1.3">tele-command</a><span>チャットのコマンドで、生存者をテレポートさせる</span></li>
+  </ul>
+
+  <h2 id="other">その他</h2>
+  <ul class="works">
+    <li><b>ボット</b><a href="https://github.com/coahte3/EchoTrans">EchoTrans</a><span>Discordで翻訳するボット</span></li>
+    <li><b>MotD</b><a href="https://github.com/coahte3/coahALETHEIA-MotD">coahALETHEIA-MotD</a><span>Sourceのゲームのサーバーで出す、お知らせのページ</span></li>
+  </ul>
+</div>
+</body>
+</html>

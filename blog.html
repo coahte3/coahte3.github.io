@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ブログ - 要素学にゅ～とらる</title>
+<link rel="icon" href="favicon.png">
+<style>
+/* ブログ。色と文字はトップ（index.html）とそろえる */
+body { margin: 0; background: #12235a; color: #e8f0ff; font: 16px/1.8 "MS PGothic", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+a { color: #9fd0ff; }
+a:hover { color: #fff; }
+.room { min-height: 100vh; box-sizing: border-box; padding: 28px 48px; }
+.room > * { max-width: 1000px; }
+h1 { margin: 12px 0 16px; font-size: 28px; font-weight: normal; }
+h2 { margin: 0 0 6px; font-size: 18px; font-weight: normal; color: #ffd98a; }
+p { margin: 0; }
+hr { margin: 20px 0; border: 0; border-top: 1px dashed #6f8fd6; }
+ul { margin: 0; padding: 0; list-style: none; }
+
+/* つぶやき：1つ1行。いちばん上が新しい */
+.say b { font-weight: normal; color: #ffd98a; }
+.say time { margin-left: 12px; color: #a9bce8; font-size: 13px; white-space: nowrap; }
+
+/* 絵と日誌 */
+.tags { margin-bottom: 12px; }
+.tags button { padding: 4px 12px; background: none; color: #9fd0ff; border: 1px solid #6f8fd6; font: inherit; cursor: pointer; }
+.tags button:hover { background: #24408c; }
+.tags button[aria-pressed=true] { background: #ffd98a; border-color: #ffd98a; color: #12235a; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.tiles li[hidden] { display: none; }
+.tiles a { display: block; line-height: 1.5; }
+.tiles i, .tiles img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; margin-bottom: 4px; }
+.tiles time { color: #a9bce8; font-size: 13px; }
+@media (max-width: 700px) {
+  .room { padding: 16px; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}
+/* 記事：その場で開く */
+#post { box-sizing: border-box; width: min(720px, 94vw); max-height: 92vh; padding: 0; overflow-y: auto; background: #0f1d4d; color: #e8f0ff; border: 1px solid #6f8fd6; scrollbar-color: #6f8fd6 #0b173f; }
+#post::backdrop { background: #060d27cc; }
+#post .bar { position: sticky; top: 0; display: flex; gap: 8px; padding: 8px 12px; background: #0b173f; }
+#post button { min-width: 44px; padding: 4px 12px; background: none; color: #9fd0ff; border: 1px solid #6f8fd6; font: inherit; cursor: pointer; }
+#post button:hover { background: #24408c; }
+#post button:disabled { opacity: .35; cursor: default; }
+#post .close { margin-left: auto; }
+#post .art { display: block; width: 100%; }
+#post div.art { aspect-ratio: 2 / 1; }
+#post .text { padding: 14px 24px 28px; }
+#post .text p { margin: 0 0 14px; }
+#post .text .name { margin: 0; font-size: 20px; color: #ffd98a; }
+#post .text time { display: block; margin-bottom: 14px; color: #a9bce8; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="room">
+  <p><a href="index.html">← トップへ</a></p>
+  <h1>ブログ</h1>
+
+  <h2>つぶやき</h2>
+  <p>まだ何もつぶやいていない。</p>
+  <p><a href="say.html">つぶやきを全部見る</a></p>
+  <hr>
+
+  <h2>絵と日誌</h2>
+  <p class="tags">
+    <button aria-pressed="true">全部</button>
+    <button aria-pressed="false">絵</button>
+    <button aria-pressed="false">日誌</button>
+    <button aria-pressed="false">ゲーム</button>
+  </p>
+  <p id="empty">まだ1匹も釣れていない。のんびり待っている。</p>
+  <ul class="tiles">
+  </ul>
+</div>
+<dialog id="post" aria-label="記事">
+  <div class="bar"><button class="prev">← 前</button><button class="next">次 →</button><button class="close" aria-label="閉じる">×</button></div>
+  <div class="body"></div>
+</dialog>
+<script>
+// 記事をその場で開く。← → で前後、Esc・×・外側を押すと閉じる
+const post = document.getElementById("post"), prev = post.querySelector(".prev"), next = post.querySelector(".next");
+const posts = () => [...document.querySelectorAll("li[data-post]")].filter(li => !li.hidden);
+let shown = null;
+function openPost(li) {
+  shown = li;
+  const art = li.querySelector("img, i").cloneNode(), box = document.createElement("div");
+  const color = art.style.background;
+  const picture = art.tagName === "IMG" ? art : document.createElement("div");
+  picture.className = "art";
+  if (color) picture.style.background = color;
+  const name = document.createElement("p"), time = document.createElement("time");
+  name.className = "name"; name.textContent = li.dataset.title; time.textContent = li.dataset.at;
+  box.className = "text";
+  box.append(name, time, li.querySelector("template").content.cloneNode(true));
+  post.querySelector(".body").replaceChildren(picture, box);
+  const all = posts(), at = all.indexOf(li);
+  prev.disabled = at <= 0; next.disabled = at >= all.length - 1;
+  if (!post.open) post.showModal();
+  post.scrollTop = 0;
+}
+const step = n => { const all = posts(), li = all[all.indexOf(shown) + n]; if (li) openPost(li); };
+prev.onclick = () => step(-1); next.onclick = () => step(1);
+post.querySelector(".close").onclick = () => post.close();
+post.onclick = e => { if (e.target === post) post.close(); };
+post.onkeydown = e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); };
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[data-open], li[data-post] > a");
+  if (!a) return;
+  e.preventDefault();
+  openPost(a.dataset.open ? document.querySelector(`li[data-post="${a.dataset.open}"]`) : a.parentElement);
+});
+// 記事がないうちは、タグのボタンを出さない
+document.querySelector(".tags").hidden = !posts().length;
+document.getElementById("empty").hidden = posts().length > 0;
+// タグを押すと、その種類だけにする
+const buttons = document.querySelectorAll(".tags button");
+for (const b of buttons) b.onclick = () => {
+  for (const x of buttons) x.setAttribute("aria-pressed", x === b);
+  for (const li of document.querySelectorAll(".tiles li"))
+    li.hidden = b.textContent !== "全部" && li.dataset.tag !== b.textContent;
+};
+// blog.html#fish のように来たら、その記事を開く
+const asked = posts().find(li => `#${li.dataset.post}` === location.hash);
+if (asked) openPost(asked);
+</script>
+</body>
+</html>

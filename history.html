@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>むかしの履歴 - 要素学にゅ～とらる</title>
+<link rel="icon" href="favicon.png">
+<style>
+/* むかしの履歴：1件1行、年ごと。色と文字はトップ（index.html）とそろえる */
+body { margin: 0; background: #12235a; color: #e8f0ff; font: 16px/1.8 "MS PGothic", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+a { color: #9fd0ff; }
+a:hover { color: #fff; }
+.room { min-height: 100vh; box-sizing: border-box; padding: 28px 48px; }
+.room > * { max-width: 760px; }
+h1 { margin: 12px 0 16px; font-size: 28px; font-weight: normal; }
+h2 { margin: 16px 0 2px; font-size: 16px; font-weight: normal; color: #a9bce8; }
+p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+button { padding: 4px 12px; background: none; color: #9fd0ff; border: 1px solid #6f8fd6; font: inherit; cursor: pointer; }
+button:hover { background: #24408c; }
+button[aria-pressed=true] { background: #ffd98a; border-color: #ffd98a; color: #12235a; }
+button:disabled { visibility: hidden; }
+#kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+.turn { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.turn span { min-width: 90px; text-align: center; font-size: 18px; color: #ffd98a; }
+#list li { display: flex; gap: 10px; }
+#list li[hidden] { display: none; }
+#list time { flex: none; width: 46px; color: #a9bce8; }
+#list b { flex: none; width: 66px; font-weight: normal; color: #ffd98a; }
+#list .sad { color: #8fb8ff; }
+#list .glad { color: #ff9d9d; }
+#list .flash { color: #9fe8b8; }
+@media (max-width: 700px) { .room { padding: 16px; } }
+</style>
+</head>
+<body>
+<!-- 新しい順に並べておく。data-kind は word（ひとこと）・blog（ブログ）・work（作品） -->
+<div class="room">
+  <p><a href="index.html">← トップへ</a></p>
+  <h1>むかしの履歴</h1>
+  <p id="kinds">
+    <button data-kind="" aria-pressed="true">全部</button>
+    <button data-kind="work" aria-pressed="false">作品</button>
+    <button data-kind="blog" aria-pressed="false">ブログ</button>
+    <button data-kind="word" aria-pressed="false">ひとこと</button>
+  </p>
+  <p class="turn"><button id="old">← 前</button><span id="when"></span><button id="new">次 →</button></p>
+  <ul id="list">
+    <li data-at="2026-12-19" data-kind="word"><b class="glad">[朗報]</b><span>ホームページ、できる</span></li>
+  </ul>
+</div>
+<script>
+const list = document.getElementById("list"), when = document.getElementById("when");
+const older = document.getElementById("old"), newer = document.getElementById("new");
+const kinds = document.querySelectorAll("#kinds button");
+const items = [...list.children];
+let kind = "", year = items[0].dataset.at.slice(0, 4);
+
+for (const li of items) {
+  const time = document.createElement("time");
+  time.textContent = li.dataset.at.slice(5).replace("-", "/");
+  li.prepend(time);
+}
+const matches = li => !kind || li.dataset.kind === kind;
+
+function show() {
+  list.querySelectorAll("h2").forEach(h => h.remove());
+  // 選んだ種類がある年だけを、めくる
+  const years = [...new Set(items.filter(matches).map(li => li.dataset.at.slice(0, 4)))];
+  if (years.length && !years.includes(year)) year = years[0];
+  const at = years.indexOf(year);
+  when.textContent = years.length ? `${year}年` : "まだない";
+  newer.disabled = at <= 0;
+  older.disabled = at === years.length - 1;
+  newer.onclick = () => { year = years[at - 1]; show(); };
+  older.onclick = () => { year = years[at + 1]; show(); };
+  let month = "";
+  for (const li of items) {
+    li.hidden = !(matches(li) && li.dataset.at.startsWith(year));
+    const m = li.dataset.at.slice(5, 7);
+    if (!li.hidden && m !== month) {
+      const h = document.createElement("h2");
+      h.textContent = `${+(month = m)}月`;
+      li.before(h);
+    }
+  }
+}
+for (const b of kinds) b.onclick = () => {
+  for (const x of kinds) x.setAttribute("aria-pressed", x === b);
+  kind = b.dataset.kind;
+  show();
+};
+show();
+</script>
+</body>
+</html>
