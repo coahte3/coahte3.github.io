@@ -44,10 +44,11 @@ ul { margin: 0; padding: 0; list-style: none; }
 #post button:hover { background: #24408c; }
 #post button:disabled { opacity: .35; cursor: default; }
 #post .close { margin-left: auto; }
-#post .art { display: block; width: 100%; }
-#post div.art { aspect-ratio: 2 / 1; }
+#post img { display: block; max-width: 100%; height: auto; }
+#post .art { margin: 0 auto; }
 #post .text { padding: 14px 24px 28px; }
-#post .text p { margin: 0 0 14px; }
+#post .text p, #post .text img { margin: 0 0 14px; }
+#post .text p { overflow-wrap: anywhere; }
 #post .text .name { margin: 0; font-size: 20px; color: #ffd98a; }
 #post .text time { display: block; margin-bottom: 14px; color: #a9bce8; font-size: 13px; }
 </style>
@@ -86,16 +87,15 @@ const posts = () => [...document.querySelectorAll("li[data-post]")].filter(li =>
 let shown = null;
 function openPost(li) {
   shown = li;
-  const art = li.querySelector("img, i").cloneNode(), box = document.createElement("div");
-  const color = art.style.background;
-  const picture = art.tagName === "IMG" ? art : document.createElement("div");
-  picture.className = "art";
-  if (color) picture.style.background = color;
+  // 絵は、本文の中の置いた所に出る。いちばん始めが絵なら、題名の上に大きく出す
+  const body = li.querySelector("template").content.cloneNode(true), first = body.firstElementChild, box = document.createElement("div");
+  const parts = [box];
+  if (first && first.tagName === "IMG") { first.className = "art"; first.remove(); parts.unshift(first); }
   const name = document.createElement("p"), time = document.createElement("time");
   name.className = "name"; name.textContent = li.dataset.title; time.textContent = li.dataset.at;
   box.className = "text";
-  box.append(name, time, li.querySelector("template").content.cloneNode(true));
-  post.querySelector(".body").replaceChildren(picture, box);
+  box.append(name, time, body);
+  post.querySelector(".body").replaceChildren(...parts);
   const all = posts(), at = all.indexOf(li);
   prev.disabled = at <= 0; next.disabled = at >= all.length - 1;
   if (!post.open) post.showModal();
