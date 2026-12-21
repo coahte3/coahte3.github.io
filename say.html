@@ -25,12 +25,12 @@ button:disabled { visibility: hidden; }
 .turn[hidden] { display: none; }
 #list { margin-top: 8px; }
 #list time { margin-left: 12px; color: #a9bce8; font-size: 13px; white-space: nowrap; }
-#list i { display: block; width: 240px; max-width: 100%; aspect-ratio: 3 / 2; margin: 4px 0 8px; }
+#list img { display: block; max-width: min(100%, 320px); max-height: 320px; margin: 4px 0 8px; }
 @media (max-width: 700px) { .room { padding: 16px; } }
 </style>
 </head>
 <body>
-<!-- 新しい順に並べておく。例：<li data-at="2026-12-19 21:25">一言</li> -->
+<!-- 新しい順に並べておく。例：<li data-at="2026-12-19 21:25">一言</li>。絵は、その後ろに <a href="say/〜.jpg"><img src="say/〜s.jpg"></a> -->
 <div class="room">
   <p><a href="index.html">← トップへ</a>　<a href="blog.html">ブログへ</a></p>
   <h1>つぶやき</h1>
@@ -41,6 +41,7 @@ button:disabled { visibility: hidden; }
   </p>
   <p class="turn"><button id="old">← 前</button><span id="when"></span><button id="new">次 →</button></p>
   <ul id="list">
+    <li data-at="2026-12-21 11:51">画像投稿テスト<a href="say/20261221-115118-1.jpg"><img src="say/20261221-115118-1s.jpg" alt="つぶやきの絵" loading="lazy"></a></li>
     <li data-at="2026-12-21 09:09">50%OFF来たー。 4600買お。</li>
     <li data-at="2026-12-20 19:15">でもいなり寿司に合うのはどん兵衛のそば。スープが合う。　豚汁うどんはおにぎりの方が合うかなぁ。</li>
     <li data-at="2026-12-20 08:50">75%OFF 来～い！！</li>
