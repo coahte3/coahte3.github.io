@@ -125,6 +125,10 @@ small { line-height: 1.6; color: #c3d2f5; font-size: 13px; }
 #post .text p { overflow-wrap: anywhere; }
 #post .text .name { margin: 0; font-size: 20px; color: #ffd98a; }
 #post .text time { display: block; margin-bottom: 14px; color: #a9bce8; font-size: 13px; }
+/* つぶやきの絵：ページの上に、大きく出す */
+#big { margin: auto; max-width: none; max-height: none; padding: 0; background: none; border: 0; outline: 0; cursor: zoom-out; }
+#big::backdrop { background: #060d27e6; cursor: zoom-out; }
+#big img { display: block; max-width: 96vw; max-height: 94vh; margin: 0; }
 </style>
 </head>
 <body>
@@ -283,6 +287,22 @@ for (const li of document.querySelectorAll(".log li")) {
   const days = (Date.now() - new Date(li.dataset.date + "T00:00:00")) / 86400000;
   if (days >= 0 && days < 8) li.insertAdjacentHTML("beforeend", "<em>NEW</em>");
 }
+// つぶやきの絵を、ページの上に大きく出す。どこを押しても、Escでも、スマホの「戻る」でも閉じる
+const big = document.createElement("dialog"), bigPicture = document.createElement("img");
+let bigBack = false;   // 閉じるとき、「戻る」のために足した分を消すか
+big.id = "big"; big.setAttribute("aria-label", "絵"); big.append(bigPicture); document.body.append(big);
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href^="say/"]');
+  if (!a || e.ctrlKey || e.shiftKey || e.metaKey) return;   // Ctrlなどを押しながらなら、いつもどおり別のタブで開く
+  e.preventDefault();
+  bigPicture.removeAttribute("src");   // 前の絵が、一瞬見えないように
+  bigPicture.src = a.href; bigPicture.alt = a.firstElementChild.alt;
+  big.showModal();
+  history.pushState(null, ""); bigBack = true;
+});
+big.onclick = () => big.close();
+big.onclose = () => { if (bigBack) { bigBack = false; history.back(); } };
+addEventListener("popstate", () => { if (big.open) { bigBack = false; big.close(); } });
 </script>
 </body>
 </html>
