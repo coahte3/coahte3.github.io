@@ -31,11 +31,15 @@ button:disabled { visibility: hidden; }
 #big { margin: auto; max-width: none; max-height: none; padding: 0; background: none; border: 0; outline: 0; cursor: zoom-out; }
 #big::backdrop { background: #060d27e6; cursor: zoom-out; }
 #big img { display: block; max-width: 96vw; max-height: 94vh; margin: 0; }
+/* 上の海。窓がせまいときは、低くして、真ん中を見せる */
+.sea { display: block; width: 100%; height: 190px; margin-bottom: 14px; object-fit: cover; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+@media (max-width: 700px) { .sea { height: 110px; } }
 </style>
 </head>
 <body>
 <!-- 新しい順に並べておく。例：<li data-at="2026-12-19 21:25">一言</li>。絵は、その後ろに <a href="say/〜.jpg"><img src="say/〜s.jpg"></a> -->
 <div class="room">
+  <img class="sea" src="sea.jpg" width="1600" height="304" alt="">
   <p><a href="index.html">← トップへ</a>　<a href="blog.html">ブログへ</a></p>
   <h1>つぶやき</h1>
   <p id="mode">
