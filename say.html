@@ -31,12 +31,14 @@ button:disabled { visibility: hidden; }
 #big { margin: auto; max-width: none; max-height: none; padding: 0; background: none; border: 0; outline: 0; cursor: zoom-out; }
 #big::backdrop { background: #060d27e6; cursor: zoom-out; }
 #big img { display: block; max-width: 96vw; max-height: 94vh; margin: 0; }
+/* いちばん上の、サイトの名前。押すとトップへ */
+.home img { width: 22px; height: 22px; margin-right: 6px; vertical-align: -5px; }
 </style>
 </head>
 <body>
 <!-- 新しい順に並べておく。例：<li data-at="2026-12-19 21:25">一言</li>。絵は、その後ろに <a href="say/〜.jpg"><img src="say/〜s.jpg"></a> -->
 <div class="room">
-  <p><a href="index.html">← トップへ</a>　<a href="blog.html">ブログへ</a></p>
+  <p class="home"><a href="index.html"><img src="logo.svg" alt="">要素学にゅ～とらる</a>　<a href="blog.html">ブログへ</a></p>
   <h1>つぶやき</h1>
   <p id="mode">
     <button data-len="7" aria-pressed="true">月ごと</button>

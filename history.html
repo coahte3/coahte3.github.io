@@ -31,12 +31,14 @@ button:disabled { visibility: hidden; }
 #list .glad { color: #ff9d9d; }
 #list .flash { color: #9fe8b8; }
 @media (max-width: 700px) { .room { padding: 16px; } }
+/* いちばん上の、サイトの名前。押すとトップへ */
+.home img { width: 22px; height: 22px; margin-right: 6px; vertical-align: -5px; }
 </style>
 </head>
 <body>
 <!-- 新しい順に並べておく。data-kind は word（ひとこと）・blog（ブログ）・work（作品） -->
 <div class="room">
-  <p><a href="index.html">← トップへ</a></p>
+  <p class="home"><a href="index.html"><img src="logo.svg" alt="">要素学にゅ～とらる</a></p>
   <h1>むかしの履歴</h1>
   <p id="kinds">
     <button data-kind="" aria-pressed="true">全部</button>

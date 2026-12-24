@@ -48,7 +48,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 #post img { display: block; max-width: 100%; height: auto; }
 #post .art { margin: 0 auto; }
 #post .text { padding: 14px 24px 28px; }
-#post .text p, #post .text img { margin: 0 0 14px; }
+#post .text p, #post .text img { margin: 0 0 1.8em; }  /* 空の行、ちょうど1行分。投稿ソフトの Site.cpp（BuildBody）と合わせてある */
 #post .text p { overflow-wrap: anywhere; }
 #post .text .name { margin: 0; font-size: 20px; color: #ffd98a; }
 #post .text time { display: block; margin-bottom: 14px; color: #a9bce8; font-size: 13px; }
@@ -56,11 +56,13 @@ ul { margin: 0; padding: 0; list-style: none; }
 #big { margin: auto; max-width: none; max-height: none; padding: 0; background: none; border: 0; outline: 0; cursor: zoom-out; }
 #big::backdrop { background: #060d27e6; cursor: zoom-out; }
 #big img { display: block; max-width: 96vw; max-height: 94vh; margin: 0; }
+/* いちばん上の、サイトの名前。押すとトップへ */
+.home img { width: 22px; height: 22px; margin-right: 6px; vertical-align: -5px; }
 </style>
 </head>
 <body>
 <div class="room">
-  <p><a href="index.html">← トップへ</a></p>
+  <p class="home"><a href="index.html"><img src="logo.svg" alt="">要素学にゅ～とらる</a></p>
   <h1>ブログ</h1>
 
   <h2>つぶやき</h2>
