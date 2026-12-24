@@ -12,8 +12,6 @@ a { color: #9fd0ff; }
 a:hover { color: #fff; }
 .room { min-height: 100vh; box-sizing: border-box; padding: 28px 48px; }
 .room > * { max-width: 1000px; }
-/* ロゴは見出しの文字と同じくらい */
-.head img { width: 38px; height: 38px; margin-right: 8px; vertical-align: -8px; }
 h1 { margin: 0; font-size: 28px; line-height: 1.4; font-weight: normal; }
 p { margin: 0; }
 hr { margin: 20px 0; border: 0; border-top: 1px dashed #6f8fd6; }
@@ -104,9 +102,6 @@ small { line-height: 1.6; color: #c3d2f5; font-size: 13px; }
 /* スマホ：自己紹介は更新履歴の下 */
 @media (max-width: 560px) {
   .two { display: block; }
-  .head img { width: 32px; height: 32px; margin-right: 6px; vertical-align: -7px; }
-  h1 { font-size: 24px; }
-  .head p { font-size: 13px; line-height: 1.5; }
   .who { width: auto; margin-top: 20px; }
   .say { flex: none; height: 130px; }
 }
@@ -133,14 +128,29 @@ small { line-height: 1.6; color: #c3d2f5; font-size: 13px; }
 #big::backdrop { background: #060d27e6; cursor: zoom-out; }
 #big img { display: block; max-width: 96vw; max-height: 94vh; margin: 0; }
 /* 上の海。窓がせまいときは、低くして、真ん中を見せる */
-.sea { display: block; width: 100%; height: 190px; margin-bottom: 14px; object-fit: cover; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
-@media (max-width: 700px) { .sea { height: 110px; } }
+.sea { display: block; width: 100%; height: 190px; object-fit: cover; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+/* サイトの名前とあいさつは、海の絵の左上に重ねる。数字は、CoahDev-Engine の tools\header-adjust.html で、こあが決めたもの */
+.head { position: relative; text-shadow: 0 0 5px #12235a, 0 0 10px #12235a; }
+.head h1 { position: absolute; left: 13px; top: 14px; display: flex; align-items: center; gap: 4px; font: 33px/1.2 "BIZ UDGothic", "Hiragino Sans", "Noto Sans JP", sans-serif; white-space: nowrap; }
+.head h1 img { width: 33px; height: 33px; }
+.head p { position: absolute; left: 15px; top: 54px; font: 13px/1.4 "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", sans-serif; text-shadow: 0 0 2px #0b1c4a, 0 0 3px #0b1c4a, 0 0 4px #0b1c4a, 0 0 6px #0b1c4a, 0 0 8px #0b1c4a, 0 0 10px #0b1c4a; }  /* 影を重ねて、後ろのマークを隠す */
+/* せまい窓：魚の輪にかからないように小さくして、あいさつは絵の下に出す */
+@media (max-width: 1000px) {
+  .head h1 { font-size: 24px; }
+  .head h1 img { width: 24px; height: 24px; }
+  .head p { position: static; margin-top: 2px; }
+}
+@media (max-width: 700px) {
+  .sea { height: 120px; }
+  .head h1 { left: 7px; top: 8px; gap: 2px; font-size: 18px; }
+  .head h1 img { width: 18px; height: 18px; }
+}
 </style>
 </head>
 <body>
 <div class="room">
-  <img class="sea" src="sea.jpg" width="1600" height="304" alt="">
-  <div class="head"><h1><img src="logo.svg" alt="">要素学にゅ～とらる</h1>
+  <div class="head"><img class="sea" src="sea.jpg" width="1600" height="304" alt="">
+  <h1><img src="logo.svg" alt="">要素学にゅ～とらる</h1>
   <p>いらっしゃいまし。こあの、ゲームとデスクトップと絵の置き場です。</p></div>
   <div class="top">
   <div class="side">
