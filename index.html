@@ -163,7 +163,7 @@ small { line-height: 1.6; color: #c3d2f5; font-size: 13px; }
   </ul>
   </div>
   <!-- トップの絵。差しかえるときは、この行のファイル名を変える。大きさや形が違っても、枠に合わせて切る。--line は、釣り糸の左からの場所 -->
-  <figure class="pic" style="--line: 6%"><img src="title-christmas.jpg" alt="雪の中、ツリーの前で釣りをするこあ"><time id="clock"></time><figcaption>こあ ＠クリスマス釣りー</figcaption><button id="rod" aria-label="釣り糸"></button><b id="float" hidden></b><p id="catch" aria-live="polite" hidden></p></figure>
+  <figure class="pic" style="--line: 18%"><img src="title-20261227-144716.jpg" alt="こあ ＠2027年の運勢は？"><time id="clock"></time><figcaption>こあ ＠2027年の運勢は？</figcaption><button id="rod" aria-label="釣り糸"></button><b id="float" hidden></b><p id="catch" aria-live="polite" hidden></p></figure>
   </div>
   <hr>
   <div class="two">
@@ -274,15 +274,41 @@ const rod = document.getElementById("rod"), float = document.getElementById("flo
 let fishing = "rest", timer = 0, readyAt = 0;
 const book = () => { try { return JSON.parse(localStorage.getItem("fish")) || {}; } catch { return {}; } };
 const tell = text => { caught.textContent = text; caught.hidden = !text; };
-function rest(text) {
+function rest(text, stay = 7000) {
   fishing = "rest";
   readyAt = performance.now() + 600;   // 連打で、すぐ次が始まらないように
   rod.className = float.className = "";
   float.hidden = true;
   tell(text);
-  timer = setTimeout(() => tell(""), 7000);
+  timer = setTimeout(() => tell(""), stay);
+}
+// 釣りおみくじ：1月1日〜7日だけ。その日の最初の1匹が、おみくじになる（1日1回。あとは、いつもの魚）
+// [運勢, 釣れたもの, 出やすさ, ひとこと]
+const luck = [
+  ["大吉", "ひつじ", 16, "ふかふかの、いい一年になる。"],
+  ["大吉", "金のタイ", 8, "めでたい。ほんとうに、めでたい。"],
+  ["中吉", "ブリの子", 18, "ゆっくり大きくなる年。"],
+  ["吉", "おもち", 20, "ねばると、いいことがある。"],
+  ["小吉", "アジの群れ", 18, "小さな「いいこと」が、群れで来る。"],
+  ["末吉", "長ぐつ", 14, "あとで役に立つ。雨の日とか。"],
+  ["凶", "釣り針だけ", 6, "悪いことは、これでおしまい。"],
+];
+function drawLuck() {
+  const d = new Date(), today = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  if (location.protocol !== "file:") {   // PCの中のファイルを直接開いたときは、試せるように、いつでも何回でも出す
+    if (d.getMonth() !== 0 || d.getDate() > 7) return false;
+    try {
+      if (localStorage.getItem("luck") === today) return false;
+      localStorage.setItem("luck", today);
+    } catch { /* 覚えられないときは、何回でも出る */ }
+  }
+  let at = Math.random() * luck.reduce((sum, x) => sum + x[2], 0);
+  const [fortune, name, , word] = luck.find(x => (at -= x[2]) < 0) || luck[0];
+  rest(`おみくじが釣れた！\n【${fortune}】　${name}\n${word}`, 12000);
+  return true;
 }
 function land() {
+  if (drawLuck()) return;
   let at = Math.random() * pond.reduce((sum, x) => sum + x[1], 0);
   const [name, , small, big] = pond.find(x => (at -= x[1]) < 0) || pond[0];
   const size = small ? ` ${(small + Math.random() ** 2 * (big - small)).toFixed(1)}cm` : "";
