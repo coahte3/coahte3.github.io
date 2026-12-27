@@ -282,7 +282,7 @@ function rest(text, stay = 7000) {
   tell(text);
   timer = setTimeout(() => tell(""), stay);
 }
-// 釣りおみくじ：1月1日〜7日だけ。その日の最初の1匹が、おみくじになる（1日1回。あとは、いつもの魚）
+// 釣りおみくじ：12月27日〜1月7日だけ。その日の最初の1匹が、おみくじになる（1日1回。あとは、いつもの魚）
 // [運勢, 釣れたもの, 出やすさ, ひとこと]
 const luck = [
   ["大吉", "ひつじ", 16, "ふかふかの、いい一年になる。"],
@@ -296,7 +296,8 @@ const luck = [
 function drawLuck() {
   const d = new Date(), today = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
   if (location.protocol !== "file:") {   // PCの中のファイルを直接開いたときは、試せるように、いつでも何回でも出す
-    if (d.getMonth() !== 0 || d.getDate() > 7) return false;
+    const day = (d.getMonth() + 1) * 100 + d.getDate();   // 12月27日なら 1227
+    if (day > 107 && day < 1227) return false;
     try {
       if (localStorage.getItem("luck") === today) return false;
       localStorage.setItem("luck", today);
